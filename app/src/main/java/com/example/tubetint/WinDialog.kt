@@ -174,9 +174,6 @@ class WinDialog(
                 .setInterpolator(OvershootInterpolator(2.5f)).start()
         }
         countTo(0, reward, 500L, 700L)
-        root.postDelayed({
-            if (dialog?.isShowing == true) Sfx.play(Sfx.Kind.COIN)
-        }, 550L)
         conf.burst()
     }
 

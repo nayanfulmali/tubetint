@@ -23,9 +23,13 @@ class GameView @JvmOverloads constructor(
         fun onInvalid()
         fun onWon()
         fun onStuck()
+        fun onWildUsed() {}
     }
 
     var listener: Listener? = null
+
+    /** When true, a pour that breaks the colour rule is allowed (Wild move). */
+    var wildMode = false
 
     private var state: GameState? = null
     private var selected = -1
@@ -279,12 +283,14 @@ class GameView @JvmOverloads constructor(
         }
         if (from == i) { deselect(); listener?.onSelect(); return }
 
-        val move = s.pour(from, i)
+        val wild = wildMode && !s.canPour(from, i)
+        val move = if (wild) s.pourWild(from, i) else s.pour(from, i)
         if (move != null) {
             selected = -1
             animateLift(from, false)
             startPourAnim(move)
             listener?.onPour()
+            if (wild) listener?.onWildUsed()
             if (s.isWon()) {
                 locked = true
                 postDelayed({ listener?.onWon() }, 600)

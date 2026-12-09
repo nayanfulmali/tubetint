@@ -46,6 +46,20 @@ class GameState(initial: List<List<Int>>) {
         return move
     }
 
+    /** Wild move: ignores the colour rule. Needs only a non-empty source and a target with free space. */
+    fun pourWild(from: Int, to: Int): Move? {
+        if (from == to) return null
+        val src = tubes[from]
+        val dst = tubes[to]
+        if (src.isEmpty() || dst.size >= capacity) return null
+        val n = minOf(topRun(from), capacity - dst.size)
+        val color = src[src.size - 1]
+        repeat(n) { dst.add(src.removeAt(src.size - 1)) }
+        val move = Move(from, to, n, color)
+        history.addLast(move)
+        return move
+    }
+
     fun undo(): Move? {
         val m = history.removeLastOrNull() ?: return null
         repeat(m.count) { tubes[m.from].add(tubes[m.to].removeAt(tubes[m.to].size - 1)) }

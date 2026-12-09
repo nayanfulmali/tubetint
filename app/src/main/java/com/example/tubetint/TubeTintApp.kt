@@ -7,6 +7,7 @@ class TubeTintApp : Application() {
         super.onCreate()
         Prefs.init(this)
         Sfx.init()
+        Sfx.initWow(this)
         AdManager.init(this)
     }
 }

@@ -1,6 +1,8 @@
 package com.example.tubetint
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -20,6 +22,9 @@ class GameActivity : Activity() {
     private var level = 1
     private var banner: AdView? = null
     private var winDialog: WinDialog? = null
+    private lateinit var wildBtn: Button
+    private var wildArmed = false
+    private var wildFree = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,18 +41,29 @@ class GameActivity : Activity() {
         val restartBtn = findViewById<Button>(R.id.restartBtn)
         val adBtn = findViewById<Button>(R.id.adBtn)
         val backBtn = findViewById<Button>(R.id.backBtn)
+        wildBtn = findViewById(R.id.wildBtn)
 
         undoBtn.text = "Undo · ${Economy.UNDO_COST}"
         tubeBtn.text = "+Tube · ${Economy.TUBE_COST}"
         adBtn.text = "Watch ad +${Economy.AD_REWARD}"
         refreshSound()
+        refreshWildBtn()
 
         gameView.listener = object : GameView.Listener {
             override fun onSelect() = Sfx.play(Sfx.Kind.SELECT)
             override fun onPour() { Sfx.play(Sfx.Kind.POUR); say("") }
             override fun onInvalid() = Sfx.play(Sfx.Kind.INVALID)
             override fun onWon() = handleWin()
-            override fun onStuck() = say("No useful moves left. Try Undo or add a tube.")
+            override fun onStuck() = say("No useful moves left. Try Undo, Wild move or add a tube.")
+            override fun onWildUsed() {
+                if (!wildFree) {
+                    Prefs.coins -= Economy.WILD_COST
+                    updateCoins()
+                }
+                setWild(false, false)
+                say("")
+                Sfx.play(Sfx.Kind.COIN)
+            }
         }
 
         backBtn.setOnClickListener { finish() }
@@ -68,6 +84,32 @@ class GameActivity : Activity() {
                 gameView.addTube()
                 Sfx.play(Sfx.Kind.COIN)
                 say("")
+            }
+        }
+
+        wildBtn.setOnClickListener {
+            if (wildArmed) {
+                setWild(false, false)
+                say("")
+            } else if (Prefs.coins >= Economy.WILD_COST) {
+                setWild(true, false)
+                say("Wild move: pick a tube, then ANY tube with space")
+            } else {
+                AlertDialog.Builder(this)
+                    .setTitle("Not enough coins")
+                    .setMessage("Watch a short ad to get one free Wild move?")
+                    .setPositiveButton("Watch ad") { _, _ ->
+                        AdManager.showRewarded(
+                            this,
+                            onReward = {
+                                setWild(true, true)
+                                say("Free Wild move: pick a tube, then ANY tube with space")
+                            },
+                            onUnavailable = { say("Ad not ready yet. Try again in a moment.") }
+                        )
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
             }
         }
 
@@ -98,11 +140,31 @@ class GameActivity : Activity() {
 
     private fun startLevel(lv: Int) {
         level = lv
+        setWild(false, false)
         state = GameState(LevelGenerator.generate(lv))
         gameView.setState(state)
         levelText.text = "Level $lv"
         say("")
         updateCoins()
+    }
+
+    private fun setWild(on: Boolean, free: Boolean) {
+        wildArmed = on
+        wildFree = on && free
+        gameView.wildMode = on
+        refreshWildBtn()
+    }
+
+    private fun refreshWildBtn() {
+        if (wildArmed) {
+            wildBtn.text = "Wild move ON · tap to cancel"
+            wildBtn.setBackgroundResource(R.drawable.btn_primary)
+            wildBtn.setTextColor(Color.parseColor("#2B1B00"))
+        } else {
+            wildBtn.text = "Wild move · ${Economy.WILD_COST}"
+            wildBtn.setBackgroundResource(R.drawable.btn_secondary)
+            wildBtn.setTextColor(Color.WHITE)
+        }
     }
 
     private fun say(msg: String) { statusText.text = msg }
@@ -126,6 +188,7 @@ class GameActivity : Activity() {
 
     private fun handleWin() {
         if (isFinishing) return
+        setWild(false, false)
         val first = level > Prefs.highestCompleted
         if (first) Prefs.highestCompleted = level
         val reward = Economy.levelReward(level, first)
@@ -133,6 +196,7 @@ class GameActivity : Activity() {
         Prefs.winsSinceAd += 1
         updateCoins()
         Sfx.play(Sfx.Kind.WIN)
+        gameView.postDelayed({ Sfx.playWow() }, 450L)
 
         val last = level >= LevelGenerator.MAX_LEVEL
         winDialog = WinDialog(

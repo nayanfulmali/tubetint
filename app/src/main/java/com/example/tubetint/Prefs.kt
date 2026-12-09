@@ -9,6 +9,7 @@ object Economy {
     const val UNDO_COST = 10
     const val TUBE_COST = 50
     const val AD_REWARD = 50
+    const val WILD_COST = 30 // "Wild move": one pour onto ANY colour
     const val INTERSTITIAL_EVERY = 3 // show an interstitial after every N completed levels
 
     fun levelReward(level: Int, firstTime: Boolean): Int = if (firstTime) 15 + level else 5

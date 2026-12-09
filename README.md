@@ -64,3 +64,9 @@ tools/gen_levels.py  regenerates LevelData.kt (python3 tools/gen_levels.py)
 4. Host a privacy policy; fill in Play Console "Data safety" and "Ads" declarations.
 5. Bump `targetSdk` to whatever Play currently requires; build a signed App Bundle
    (Build > Generate Signed App Bundle), and replace the launcher icon with your own artwork.
+
+## Optional: recorded "wow" voice on level complete
+Add a short clip (under 2 seconds) named `win_wow.mp3` (or `.ogg` / `.wav`) to `app/src/main/res/raw/`.
+Use your own voice recording or a clip whose licence allows commercial use. Never use clips from movies or memes.
+If the file is absent, the game just plays the synthesized fanfare. To change when the voice starts,
+edit the `450L` delay in `GameActivity.handleWin`.
