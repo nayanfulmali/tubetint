@@ -1,7 +1,6 @@
 package com.example.tubetint
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -20,7 +19,7 @@ class GameActivity : Activity() {
     private lateinit var state: GameState
     private var level = 1
     private var banner: AdView? = null
-    private var dialog: AlertDialog? = null
+    private var winDialog: WinDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -136,13 +135,19 @@ class GameActivity : Activity() {
         Sfx.play(Sfx.Kind.WIN)
 
         val last = level >= LevelGenerator.MAX_LEVEL
-        val b = AlertDialog.Builder(this)
-            .setTitle(if (last) "You finished all ${LevelGenerator.MAX_LEVEL} levels!" else "Level $level complete!")
-            .setMessage("+$reward coins")
-            .setCancelable(false)
-            .setNegativeButton("Level map") { _, _ -> withInterstitial { finish() } }
-        if (!last) b.setPositiveButton("Next level") { _, _ -> withInterstitial { startLevel(level + 1) } }
-        dialog = b.show()
+        winDialog = WinDialog(
+            activity = this,
+            level = level,
+            reward = reward,
+            isLast = last,
+            onNext = { withInterstitial { startLevel(level + 1) } },
+            onMap = { withInterstitial { finish() } },
+            onDoubled = { extra ->
+                Prefs.coins += extra
+                updateCoins()
+            }
+        )
+        winDialog?.show()
     }
 
     /** Shows an interstitial every Economy.INTERSTITIAL_EVERY completed levels, then runs [then]. */
@@ -158,7 +163,7 @@ class GameActivity : Activity() {
     override fun onResume() { super.onResume(); banner?.resume() }
     override fun onPause() { banner?.pause(); super.onPause() }
     override fun onDestroy() {
-        dialog?.dismiss()
+        winDialog?.dismiss()
         banner?.destroy()
         super.onDestroy()
     }
