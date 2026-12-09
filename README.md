@@ -70,3 +70,8 @@ Add a short clip (under 2 seconds) named `win_wow.mp3` (or `.ogg` / `.wav`) to `
 Use your own voice recording or a clip whose licence allows commercial use. Never use clips from movies or memes.
 If the file is absent, the game just plays the synthesized fanfare. To change when the voice starts,
 edit the `450L` delay in `GameActivity.handleWin`.
+
+## Version 7 notes
+- Package name (applicationId): `com.nayanfulmali.tubetint` (permanent once published). Code namespace stays `com.example.tubetint`.
+- compileSdk/targetSdk 36, Android Gradle Plugin 8.9.1, Gradle 8.11.1.
+- Progress (coins, level) is restored after reinstall through Android Auto Backup (only `tube_tint.xml` is backed up).

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower: back up ONLY the game's own progress. -->
+<full-backup-content>
+    <include domain="sharedpref" path="tube_tint.xml" />
+</full-backup-content>

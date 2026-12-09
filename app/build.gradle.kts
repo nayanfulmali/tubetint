@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.example.tubetint"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.tubetint"   // MUST change before publishing: Play Console rejects com.example.* (leave "namespace" above as is)
+        applicationId = "com.nayanfulmali.tubetint"   // permanent once published. Keep "namespace" above as is (it only names the code package)
         minSdk = 24
-        targetSdk = 35                            // Play requires a recent target; bump when asked
+        targetSdk = 36                            // Play requires API 36+ for new apps (from 31 Aug 2026)
         versionCode = 1
         versionName = "1.0"
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ : back up ONLY the game's own progress (coins, level, settings). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="tube_tint.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="tube_tint.xml" />
+    </device-transfer>
+</data-extraction-rules>
