@@ -75,3 +75,10 @@ edit the `450L` delay in `GameActivity.handleWin`.
 - Package name (applicationId): `com.nayanfulmali.tubetint` (permanent once published). Code namespace stays `com.example.tubetint`.
 - compileSdk/targetSdk 36, Android Gradle Plugin 8.9.1, Gradle 8.11.1.
 - Progress (coins, level) is restored after reinstall through Android Auto Backup (only `tube_tint.xml` is backed up).
+
+## Version 8 notes (Play Store preparation)
+- EU/UK consent form (Google UMP) before any ad request; "Privacy settings" button where required.
+- Adaptive launcher icon; store graphics in `store_assets/` (regenerate with `make_assets.py`).
+- Privacy policy page in `docs/` (publish with GitHub Pages: Settings > Pages > main / docs).
+- Signed release bundle: Actions > "Build signed AAB" (needs 4 repository secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
+- Still TEST ad IDs on purpose. Swap for real IDs only in the production build.

@@ -20,6 +20,7 @@ class MainActivity : Activity() {
     private lateinit var soundBtn: Button
     private lateinit var playBtn: Button
     private lateinit var grid: GridLayout
+    private lateinit var privacyBtn: Button
     private var banner: AdView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +32,8 @@ class MainActivity : Activity() {
         soundBtn = findViewById(R.id.soundBtn)
         playBtn = findViewById(R.id.playBtn)
         grid = findViewById(R.id.levelGrid)
+        privacyBtn = findViewById(R.id.privacyBtn)
+        privacyBtn.setOnClickListener { AdManager.showPrivacyOptions(this) }
 
         soundBtn.setOnClickListener {
             Prefs.soundOn = !Prefs.soundOn
@@ -39,13 +42,21 @@ class MainActivity : Activity() {
         }
         playBtn.setOnClickListener { openLevel(nextLevel()) }
 
-        banner = AdManager.attachBanner(this, findViewById(R.id.bannerContainer))
+        AdManager.gatherConsentAndStart(this) {
+            banner = AdManager.attachBanner(this, findViewById(R.id.bannerContainer))
+            refreshPrivacy()
+        }
+    }
+
+    private fun refreshPrivacy() {
+        privacyBtn.visibility = if (AdManager.privacyOptionsRequired(this)) View.VISIBLE else View.GONE
     }
 
     override fun onResume() {
         super.onResume()
         banner?.resume()
         refresh()
+        refreshPrivacy()
     }
 
     override fun onPause() {

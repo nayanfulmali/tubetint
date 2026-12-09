@@ -8,6 +8,5 @@ class TubeTintApp : Application() {
         Prefs.init(this)
         Sfx.init()
         Sfx.initWow(this)
-        AdManager.init(this)
     }
 }

@@ -15,6 +15,9 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 
 /**
  * AdMob wrapper. All IDs below are Google's official TEST IDs.
@@ -32,17 +35,61 @@ object AdManager {
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
 
-    fun init(app: Application) {
+    private var started = false
+
+    /**
+     * Call from MainActivity at launch. Shows the consent form where the law requires it
+     * (EEA / UK etc.), and only then starts the ads SDK. [onAdsAllowed] runs once ads may be requested.
+     */
+    fun gatherConsentAndStart(activity: Activity, onAdsAllowed: () -> Unit) {
         if (!ADS_ENABLED) return
+        if (started) {
+            onAdsAllowed()
+            return
+        }
+        val app = activity.application
+        val info = UserMessagingPlatform.getConsentInformation(activity)
+        val params = ConsentRequestParameters.Builder().build()
+        info.requestConsentInfoUpdate(
+            activity, params,
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
+                    if (info.canRequestAds()) start(app, onAdsAllowed)
+                }
+            },
+            { _ ->
+                if (info.canRequestAds()) start(app, onAdsAllowed)
+            }
+        )
+        // Returning users who already gave consent can start right away.
+        if (info.canRequestAds()) start(app, onAdsAllowed)
+    }
+
+    private fun start(app: Application, onAdsAllowed: () -> Unit) {
+        if (started) return
+        started = true
         MobileAds.initialize(app) {
             loadInterstitial(app)
             loadRewarded(app)
         }
+        onAdsAllowed()
+    }
+
+    /** True in regions where the user must be able to change their ad-privacy choice. */
+    fun privacyOptionsRequired(activity: Activity): Boolean {
+        if (!ADS_ENABLED) return false
+        val info = UserMessagingPlatform.getConsentInformation(activity)
+        return info.privacyOptionsRequirementStatus ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+    }
+
+    fun showPrivacyOptions(activity: Activity) {
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { _ -> }
     }
 
     // ---- Banner -----------------------------------------------------------
     fun attachBanner(activity: Activity, container: FrameLayout): AdView? {
-        if (!ADS_ENABLED) return null
+        if (!ADS_ENABLED || !started) return null
         val adView = AdView(activity)
         adView.setAdSize(AdSize.BANNER)
         adView.adUnitId = BANNER_ID
@@ -54,6 +101,7 @@ object AdManager {
 
     // ---- Interstitial -----------------------------------------------------
     private fun loadInterstitial(context: Context) {
+        if (!started) return
         InterstitialAd.load(
             context, INTERSTITIAL_ID, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
@@ -90,6 +138,7 @@ object AdManager {
 
     // ---- Rewarded ---------------------------------------------------------
     private fun loadRewarded(context: Context) {
+        if (!started) return
         RewardedAd.load(
             context, REWARDED_ID, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
