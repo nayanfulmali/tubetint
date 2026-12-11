@@ -82,3 +82,8 @@ edit the `450L` delay in `GameActivity.handleWin`.
 - Privacy policy page in `docs/` (publish with GitHub Pages: Settings > Pages > main / docs).
 - Signed release bundle: Actions > "Build signed AAB" (needs 4 repository secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
 - Still TEST ad IDs on purpose. Swap for real IDs only in the production build.
+
+## Version 10 notes
+- New logo (one tube pouring into another, purple-to-pink). Adaptive icon layers live in `res/mipmap-xxxhdpi/`; the artwork is fitted inside the circular safe zone so every launcher mask shows it whole.
+- Play Store graphics: `store_assets/icon_512.png`, `store_assets/feature_graphic_1024x500.png` (sources in `store_assets/logo_source/`).
+- Includes the v9 AdManager fix (test ads start without the consent check while Google's sample IDs are used).
