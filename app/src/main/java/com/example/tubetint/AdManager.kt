@@ -3,6 +3,7 @@ package com.example.tubetint
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import android.widget.FrameLayout
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
@@ -37,6 +38,9 @@ object AdManager {
 
     private var started = false
 
+    /** True while the unit IDs above are Google's sample IDs (test ads, no real user data involved). */
+    private val usingTestIds: Boolean get() = BANNER_ID.startsWith("ca-app-pub-3940256099942544/")
+
     /**
      * Call from MainActivity at launch. Shows the consent form where the law requires it
      * (EEA / UK etc.), and only then starts the ads SDK. [onAdsAllowed] runs once ads may be requested.
@@ -48,6 +52,12 @@ object AdManager {
             return
         }
         val app = activity.application
+        if (usingTestIds) {
+            // The consent service needs a real AdMob App ID + consent message, so it cannot run with
+            // Google's sample IDs. Test ads need no consent: start straight away.
+            start(app, onAdsAllowed)
+            return
+        }
         val info = UserMessagingPlatform.getConsentInformation(activity)
         val params = ConsentRequestParameters.Builder().build()
         info.requestConsentInfoUpdate(
@@ -57,7 +67,8 @@ object AdManager {
                     if (info.canRequestAds()) start(app, onAdsAllowed)
                 }
             },
-            { _ ->
+            { error ->
+                Log.w("AdManager", "Consent info update failed: " + error)
                 if (info.canRequestAds()) start(app, onAdsAllowed)
             }
         )
@@ -106,7 +117,10 @@ object AdManager {
             context, INTERSTITIAL_ID, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
-                override fun onAdFailedToLoad(error: LoadAdError) { interstitial = null }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    Log.w("AdManager", "Interstitial failed to load: " + error)
+                    interstitial = null
+                }
             }
         )
     }
@@ -143,7 +157,10 @@ object AdManager {
             context, REWARDED_ID, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) { rewarded = ad }
-                override fun onAdFailedToLoad(error: LoadAdError) { rewarded = null }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    Log.w("AdManager", "Rewarded failed to load: " + error)
+                    rewarded = null
+                }
             }
         )
     }
